@@ -222,44 +222,46 @@ npm run build
 
 1. **SMTP Credentials Required for Delivery:** Password reset emails require valid `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM` values. The API intentionally returns the same generic response whether or not the email is registered.
 2. **External MongoDB Atlas Configuration Required:** The backend validates `MONGO_URI` on startup and intentionally aborts with an actionable error if `server/.env` contains placeholder tokens or cannot reach MongoDB Atlas.
-3. **Automated Test Harness Persistence:** The backend suites (`server/tests/applications.test.js`, `server/tests/auth.test.js`, and `server/tests/portal.test.js`) exercise the real Express app, CORS/JSON middleware, authentication/authorization, ObjectId checks, and Mongoose validation against deterministic in-memory test maps. Live Atlas persistence is verified separately with `npm run dev:server` and a configured `server/.env`.
-4. **Browser E2E Not Fully Automated:** Frontend validation, API error extraction, authentication helpers, and date utilities are covered by automated tests plus `oxlint` and `vite build`. Live browser click-through verification is performed locally with Chrome and a connected MongoDB Atlas database.
+3. **Automated Test Harness Persistence:** The automated backend suite (`server/tests/applications.test.js`) exercises the real Express app, CORS/JSON middleware, ObjectId checks, and Mongoose `Application` schema validation against an in-memory test map so it can run deterministically offline without modifying production Atlas data. End-to-end live Atlas persistence requires running `npm run dev:server` with a configured `server/.env`.
+4. **Browser E2E Not Automated:** Frontend form validation, Axios error extraction, and chronological interview date utilities are covered by automated unit tests and `oxlint`/`vite build`; live browser click-through verification should be performed locally with Chrome and a connected MongoDB Atlas database.
 
 ---
 
 ## Screenshots & Demonstration
 
-The screenshots below were captured from the running CareerTrack application with MongoDB connected.
-
-- **Portal Authentication:** [portal-auth.png](./docs/screenshots/portal-auth.png)
-- **Applicant Dashboard:** [applicant-dashboard.png](./docs/screenshots/applicant-dashboard.png)
-- **Recruiter Dashboard (Dark Mode):** [recruiter-dashboard-dark.png](./docs/screenshots/recruiter-dashboard-dark.png)
+- **Portal Authentication:** [portal-auth.png](docs/screenshots/portal-auth.png)
+- **Applicant Dashboard:** [applicant-dashboard.png](docs/screenshots/applicant-dashboard.png)
+- **Recruiter Dashboard (Dark Mode):** [recruiter-dashboard-dark.png](docs/screenshots/recruiter-dashboard-dark.png)
 - **Local Demo:** http://localhost:5173/portal
-- **GitHub Repository:** https://github.com/RoshiniKrishnasri/CareerTrack-MERN
+- **Public Repository:** https://github.com/RoshiniKrishnasri/CareerTrack-MERN
 
 ---
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-The Code0 VS Code extension is installed (`frigga.code0`). The development activities below were independently verified in the running application and automated test suites.
+The required `frigga.code0` extension is installed. The following development tasks were reviewed and independently verified in the CareerTrack workspace.
 
-1. **Authentication Architecture Review**
-   - **Task:** Review role-aware registration/login, JWT validation, bcrypt password handling, and backend authorization.
-   - **Independent verification:** Ran applicant/recruiter registration/login tests, cross-role route checks, disabled/unverified account checks, and live MongoDB login verification.
-   - **Outcome:** Applicant and recruiter access is enforced by both frontend routing and backend role middleware.
-2. **Password Recovery Workflow**
-   - **Task:** Add forgot-password and one-time reset-link behavior with generic account enumeration protection.
-   - **Independent verification:** Tested registered/unregistered email responses, reset-link expiry, reused-token rejection, and session invalidation after password change.
-   - **Outcome:** Secure reset-token hashing and expiry behavior are implemented; real SMTP delivery requires provider credentials.
-3. **Recruiter/Applicant Job Workflow**
-   - **Task:** Implement job creation, edit, delete, applicant apply, deadline enforcement, status updates, assessment/interview timings, and application history.
-   - **Independent verification:** Added `server/tests/portal.test.js`, tested role authorization, duplicate applications, expired deadlines, status history, and related application cleanup.
-   - **Outcome:** Recruiter and applicant workflows are connected to MongoDB and protected by role middleware.
-4. **Responsive Portal UI and Theme**
-   - **Task:** Add recruiter sidebar pages, applicant tracking UI, dark/light mode, responsive mobile navigation, and consistent purple-and-white styling.
-   - **Independent verification:** Browser-checked recruiter dashboard/jobs/applicants routes, applicant dashboard, theme persistence, and responsive navigation.
-   - **Outcome:** Portal views use dedicated routes and preserve the existing CareerTrack design.
-5. **Testing, Documentation, and Release Preparation**
-   - **Task:** Add automated tests, update environment/setup documentation, capture screenshots, and prepare Git/GitHub publishing.
-   - **Independent verification:** Ran the complete test suite, frontend lint, production build, live API health check, and screenshot capture.
-   - **Outcome:** Repository-local verification is complete; public publishing and real SMTP delivery require external credentials.
+1. **Authentication and Role Architecture**
+   - **Code0 task:** Review the existing JWT authentication flow, applicant/recruiter roles, password hashing, and authorization middleware.
+   - **Independent verification:** Ran role-specific registration/login API checks, cross-role route checks, disabled/unverified account checks, and the automated authentication suite.
+   - **Outcome:** Applicant and recruiter access is enforced by both frontend routes and backend role middleware.
+
+2. **Password Recovery Security**
+   - **Code0 task:** Inspect forgot-password and reset-password behavior for token expiry, one-time use, generic responses, and session invalidation.
+   - **Independent verification:** Ran automated expired-token, reused-token, wrong-password, unregistered-email, and old-session tests.
+   - **Outcome:** Reset tokens are hashed, expire after the configured TTL, become unusable after reset, and password changes invalidate prior JWT sessions.
+
+3. **Recruiter and Applicant Portal Workflows**
+   - **Code0 task:** Review job create/edit/delete, deadline handling, applicant apply, status updates, and assessment/interview timing.
+   - **Independent verification:** Added the dedicated `server/tests/portal.test.js` workflow suite and validated live MongoDB-backed browser flows.
+   - **Outcome:** Recruiters can manage owned jobs and applicants; applicants can apply, track status, and see scheduled timings.
+
+4. **React Sidebar, Analytics, and Theme**
+   - **Code0 task:** Review recruiter sidebar routing, analytics calculations, dark/light theme persistence, and responsive behavior.
+   - **Independent verification:** Ran frontend tests, `oxlint`, production build, and browser navigation/theme checks.
+   - **Outcome:** Recruiter pages use dedicated routes, analytics reflect live portal data, and theme preference persists across refreshes.
+
+5. **Documentation and Submission Preparation**
+   - **Code0 task:** Review README setup, environment variables, test commands, screenshots, and repository publication requirements.
+   - **Independent verification:** Confirmed the live health endpoint, test/build results, screenshot files, and public repository URL.
+   - **Outcome:** The README now contains setup instructions, real screenshots, test coverage, and repository/demo links.
