@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+      sans-serif;
+    color: #1e1b4b;
+    background-color: #f7f5ff;
+  }
+}
+
+html.dark body {
+  color: #e2e8f0;
+  background-color: #0f172a;
+}
+
+html.dark .bg-white,
+html.dark [class*="bg-white/"] {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-\[\#f7f5ff\] {
+  background-color: #0f172a !important;
+}
+
+html.dark [class*="bg-violet-50"],
+html.dark [class*="bg-purple-50"],
+html.dark [class*="bg-fuchsia-50"],
+html.dark [class*="bg-amber-50"],
+html.dark [class*="bg-emerald-50"],
+html.dark [class*="bg-sky-50"],
+html.dark [class*="bg-rose-50"] {
+  background-color: rgba(76, 29, 149, 0.28) !important;
+}
+
+html.dark [class*="bg-violet-50/40"] {
+  background-color: #251b45 !important;
+  border-color: #5b21b6 !important;
+}
+
+html.dark [class*="bg-violet-50/40"] p {
+  color: #e9d5ff !important;
+}
+
+html.dark [class*="bg-violet-50/40"] p.text-xs,
+html.dark [class*="bg-violet-50/40"] p.text-violet-700 {
+  color: #c4b5fd !important;
+}
+
+html.dark [class*="bg-violet-50/40"] p.text-2xl {
+  color: #ffffff !important;
+}
+
+html.dark [class*="bg-violet-50/40"] [class*="text-violet-700"] {
+  color: #c4b5fd !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html.dark [class*="border-violet-"],
+html.dark [class*="border-purple-"],
+html.dark [class*="border-slate-"] {
+  border-color: #334155 !important;
+}
+
+html.dark [class*="border-violet-100"] {
+  border-color: #4c1d95 !important;
+}
+
+html.dark [class*="bg-violet-50"] {
+  color: #ede9fe;
+}
+
+html.dark .bg-violet-50 {
+  background-color: #312e81 !important;
+}
+
+html.dark [class*="bg-violet-50"] .text-violet-700,
+html.dark [class*="bg-violet-50"] .text-violet-800 {
+  color: #ddd6fe !important;
+}
+
+html.dark .bg-violet-50[class*="p-"] {
+  border: 1px solid #6d28d9;
+}
+
+html.dark .bg-violet-50 {
+  background-color: #312e81 !important;
+}
+
+html.dark .bg-violet-500 {
+  background-color: #8b5cf6 !important;
+}
+
+html.dark .bg-purple-500 {
+  background-color: #a855f7 !important;
+}
+
+html.dark .bg-amber-500 {
+  background-color: #f59e0b !important;
+}
+
+html.dark .bg-fuchsia-500 {
+  background-color: #d946ef !important;
+}
+
+html.dark .bg-emerald-500 {
+  background-color: #10b981 !important;
+}
+
+html.dark .bg-rose-500 {
+  background-color: #f43f5e !important;
+}
+
+html.dark .status-track {
+  background-color: #334155 !important;
+  border: 1px solid #475569;
+}
+
+html.dark .status-track > div {
+  min-width: 2px;
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.45);
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #f8fafc;
+  background-color: #1e293b;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark [class*="from-violet-50"] {
+  background-image: linear-gradient(to bottom right, #1e1b4b, #0f172a) !important;
+}
