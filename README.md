@@ -1,10 +1,19 @@
 # CareerTrack – Job Application Management System
 
-CareerTrack is a full-stack MERN (**MongoDB Atlas, Express.js, React.js, Node.js**) web application built to help job seekers and students organize applications, track hiring stages, manage upcoming interviews, and monitor real-time job search analytics in one unified workspace.
+CareerTrack is a full-stack MERN (**MongoDB (local or Atlas), Express.js, React.js, Node.js**) web application built to help job seekers and students organize applications, track hiring stages, manage upcoming interviews, and monitor real-time job search analytics in one unified workspace.
 
 ## Problem Statement
 
 Managing dozens of job and internship applications across spreadsheets and browser bookmarks makes it easy to miss interview dates, forget job links, or lose visibility into pipeline conversion rates. CareerTrack solves this by providing a structured, database-backed tracking platform with full CRUD operations, live search/filtering, chronological interview scheduling, and aggregated status metrics.
+
+## Objectives
+
+- Provide a centralized workspace for tracking job applications and interview schedules.
+- Separate applicant and recruiter workflows with role-based authentication.
+- Store users, job postings, and applicant submissions in MongoDB.
+- Provide secure password recovery with expiring, one-time reset tokens.
+- Present responsive dashboards with loading, error, success, and empty states.
+- Keep backend APIs and frontend UI behavior aligned with the same MongoDB-backed models.
 
 ---
 
@@ -30,6 +39,17 @@ Managing dozens of job and internship applications across spreadsheets and brows
   - Displays progression rate, offer conversion percentage, average/maximum numeric salary insights, status distribution, and employment type mix.
 - **Settings & Diagnostics (`/settings`)**
   - Live `GET /api/health` connection diagnostics and active Mongoose schema reference.
+- **Recruiter and Applicant Portal**
+  - Role-based registration and login (applicant or recruiter) with JWT.
+  - Forgot/reset password by email with hashed one-time tokens that expire after 15 minutes.
+- **Applicant Functionality**
+  - Browse open jobs and view complete job descriptions.
+  - Apply for a job and prevent duplicate applications.
+  - View submitted applications and track status history.
+- **Recruiter Functionality**
+  - Create, edit, and delete recruiter-owned job postings.
+  - View applicants for posted jobs.
+  - Update applicant status and schedule assessment or interview timing.
 
 ---
 
@@ -37,8 +57,9 @@ Managing dozens of job and internship applications across spreadsheets and brows
 
 - **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios, Lucide React
 - **Backend:** Node.js, Express.js v5, Mongoose v9, bcryptjs, JSON Web Tokens, Nodemailer, dotenv, cors
-- **Database:** MongoDB Atlas
+- **Database:** MongoDB (local or Atlas)
 - **Developer Tooling & Testing:** Node.js built-in test runner (`node --test`), `oxlint`, `nodemon`, `concurrently`
+- **AI tooling:** Code0 VS Code extension (required), GitHub Copilot
 
 ---
 
@@ -55,7 +76,12 @@ CareerTrack/
 │   │   │   ├── jobs/                # ApplicationFormModal, JobCard, JobFilters, JobForm
 │   │   │   └── layout/              # AppLayout, Sidebar, Topbar
 │   │   ├── constants/               # Status & employment type enums and styles
-│   │   ├── pages/                   # Existing tracker pages plus portal auth, password recovery, applicant, and recruiter dashboards
+│   │   ├── pages/
+│   │   │   ├── PortalAuthPage.jsx
+│   │   │   ├── ForgotPasswordPage.jsx
+│   │   │   ├── ResetPasswordPage.jsx
+│   │   │   ├── ApplicantDashboard.jsx
+│   │   │   └── RecruiterDashboard.jsx
 │   │   ├── services/                # Axios instance (api.js) & jobService.js
 │   │   └── utils/                   # Date/currency formatters & form validation
 │   ├── tests/
@@ -65,11 +91,12 @@ CareerTrack/
 │   └── vite.config.js               # Vite + Tailwind v4 + /api proxy to localhost:5000
 ├── server/                          # Node.js + Express + Mongoose backend
 │   ├── config/
-│   │   └── db.js                    # MONGO_URI validation, Mongoose Atlas connection & ping check
+│   │   └── db.js                    # MONGO_URI validation, Mongoose connection & ping check
 │   ├── controllers/
 │   │   ├── healthController.js      # GET /api/health status handler
 │   │   ├── authController.js        # Registration, login, forgot/reset password
-│   │   └── jobController.js         # CRUD handlers, search/filter/sort & aggregation stats
+│   │   ├── jobController.js         # CRUD handlers, search/filter/sort & aggregation stats
+│   │   └── portalController.js      # Recruiter and applicant portal handlers
 │   ├── middleware/
 │   │   ├── errorHandler.js          # 404 & centralized Mongoose/JSON/CORS error handler
 │   │   ├── requireDb.js             # 503 readiness guard when MongoDB is disconnected
@@ -81,23 +108,35 @@ CareerTrack/
 │   │   └── PortalApplication.js     # Applicant-to-job applications
 │   ├── routes/
 │   │   ├── healthRoutes.js
-│   │   └── jobRoutes.js
+│   │   ├── jobRoutes.js
+│   │   ├── authRoutes.js
+│   │   └── portalRoutes.js
 │   ├── tests/
 │   │   └── applications.test.js     # Automated Express API, CORS, ObjectId & error-handling tests
 │   ├── .env.example
 │   ├── app.js                       # Express app configuration & middleware pipeline
 │   ├── package.json
-│   └── server.js                    # Entry point, Atlas startup verification & graceful shutdown
+│   └── server.js                    # Entry point, MongoDB startup verification & graceful shutdown
 ├── .gitignore
 ├── package.json                     # Root workspace scripts
 └── README.md
 ```
 
+### Database Design
+
+- **User:** Stores account name, normalized email, bcrypt password hash, role (`applicant` or `recruiter`), recruiter company name, account status, and password reset fields.
+- **Application:** Stores personal job-search tracker records for the existing tracker UI.
+- **Job:** Stores recruiter-owned postings with company, title, description, location, employment type, salary, experience, deadline, and open/closed status.
+- **PortalApplication:** Stores applicant-to-job relationships, cover letter/resume URL, current status, assessment/interview timing, and status history.
+- **Relationships:** `Job.recruiterId` references `User`; `PortalApplication.applicantId` references `User`; `PortalApplication.jobId` references `Job`. A unique `{ applicantId, jobId }` index prevents duplicate applications.
+
+---
+
 ### API Endpoints
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/api/health` | Check Express server and live MongoDB Atlas connection state |
+| `GET` | `/api/health` | Check Express server and live MongoDB connection state |
 | `GET` | `/api/applications` | List applications (supports `search`, `status`, `employmentType`, `sort`) |
 | `GET` | `/api/applications/stats` | Aggregated pipeline metrics and recent activity from MongoDB |
 | `GET` | `/api/applications/:id` | Retrieve a single application (validates ObjectId) |
@@ -123,7 +162,7 @@ CareerTrack/
 ### Prerequisites
 
 - Node.js (v18+ recommended, tested on v22.19.0) and npm
-- A MongoDB Atlas cluster connection string (`MONGO_URI`)
+- A local MongoDB instance or MongoDB Atlas connection string (`MONGO_URI`)
 
 ### 1. Install Dependencies
 
@@ -148,16 +187,16 @@ cd ../client && npm install
    cp server/.env.example server/.env
    ```
 
-2. Update `server/.env` with your real MongoDB Atlas credentials (never commit `.env` files to Git):
+2. Update `server/.env` with your MongoDB connection string (never commit `.env` files to Git):
 
    ```env
    PORT=5000
    NODE_ENV=development
-   MONGO_URI=mongodb+srv://<username>:<password>@<cluster-url>.mongodb.net/careertrack?retryWrites=true&w=majority
+   MONGO_URI=<your_local_or_atlas_mongodb_uri>
    CLIENT_ORIGIN=http://localhost:5173
    ```
 
-3. Ensure your current IP address is whitelisted in **MongoDB Atlas → Network Access**.
+3. For MongoDB Atlas, ensure your current IP address is whitelisted in **Network Access**. For local MongoDB, ensure the MongoDB service is running.
 4. *(Optional)* Copy `client/.env.example` to `client/.env` if overriding the default `/api` Vite proxy.
 
 ### Authentication and Email Configuration
@@ -175,11 +214,22 @@ SMTP_SECURE=false
 SMTP_USER=your_smtp_username
 SMTP_PASS=your_smtp_password
 MAIL_FROM=CareerTrack <no-reply@example.com>
+SMTP_TLS_REJECT_UNAUTHORIZED=true
 ```
 
 For Gmail or another provider, use an app-specific SMTP password and enable the provider's SMTP access. `SMTP_SECURE=true` is normally used with port 465; port 587 usually uses `SMTP_SECURE=false`. Password reset links expire after `PASSWORD_RESET_TTL_MINUTES` and can only be used once.
 
 The server intentionally does not log reset tokens or passwords. Password recovery responses are generic so registered and unregistered email addresses cannot be distinguished.
+
+### Authentication and Security
+
+- Passwords are hashed by bcrypt before being stored.
+- JWTs are signed with `JWT_SECRET` and include the user ID and role.
+- Protected portal routes require a valid JWT and role-specific authorization.
+- Password reset tokens are randomly generated, stored only as SHA-256 hashes, expire after 15 minutes, and are cleared after use.
+- Password changes update `passwordChangedAt`, so previously issued JWTs are rejected.
+- Login and forgot-password routes use in-memory fixed-window rate limiting.
+- Actual SMTP credentials and MongoDB credentials remain in local `.env` files, which are excluded from Git.
 
 ---
 
@@ -221,9 +271,11 @@ npm run build
 ### Known Limitations
 
 1. **SMTP Credentials Required for Delivery:** Password reset emails require valid `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM` values. The API intentionally returns the same generic response whether or not the email is registered.
-2. **External MongoDB Atlas Configuration Required:** The backend validates `MONGO_URI` on startup and intentionally aborts with an actionable error if `server/.env` contains placeholder tokens or cannot reach MongoDB Atlas.
-3. **Automated Test Harness Persistence:** The automated backend suite (`server/tests/applications.test.js`) exercises the real Express app, CORS/JSON middleware, ObjectId checks, and Mongoose `Application` schema validation against an in-memory test map so it can run deterministically offline without modifying production Atlas data. End-to-end live Atlas persistence requires running `npm run dev:server` with a configured `server/.env`.
-4. **Browser E2E Not Automated:** Frontend form validation, Axios error extraction, and chronological interview date utilities are covered by automated unit tests and `oxlint`/`vite build`; live browser click-through verification should be performed locally with Chrome and a connected MongoDB Atlas database.
+2. **MongoDB Configuration Required:** The backend validates `MONGO_URI` on startup and intentionally aborts with an actionable error if `server/.env` contains placeholder tokens or cannot reach the configured MongoDB instance.
+3. **Automated Test Harness Persistence:** The automated backend suite (`server/tests/applications.test.js`) exercises the real Express app, CORS/JSON middleware, ObjectId checks, and Mongoose `Application` schema validation against an in-memory test map so it can run deterministically offline without modifying production database data. End-to-end live MongoDB persistence requires running `npm run dev:server` with a configured `server/.env`.
+4. **Browser E2E Not Automated:** Frontend form validation, Axios error extraction, and chronological interview date utilities are covered by automated unit tests and `oxlint`/`vite build`; live browser click-through verification should be performed locally with Chrome and a connected MongoDB database.
+5. **In-Memory Rate Limiting:** Login and forgot-password requests are limited per IP in the current server process. A shared external store would be required for consistent limits across multiple server instances.
+6. **Live SMTP Test Coverage:** Email delivery was tested manually with a Gmail App Password and has no automated test for live SMTP.
 
 ---
 
@@ -232,36 +284,77 @@ npm run build
 - **Portal Authentication:** [portal-auth.png](docs/screenshots/portal-auth.png)
 - **Applicant Dashboard:** [applicant-dashboard.png](docs/screenshots/applicant-dashboard.png)
 - **Recruiter Dashboard (Dark Mode):** [recruiter-dashboard-dark.png](docs/screenshots/recruiter-dashboard-dark.png)
-- **Local Demo:** http://localhost:5173/portal
 - **Public Repository:** https://github.com/RoshiniKrishnasri/CareerTrack-MERN
+- **Deployment/Demo:** No deployment URL is available in the repository evidence.
 
 ---
 
-## AI Development Experience (Code0 VS Code Extension)
+## AI-Assisted Development Using Code0
 
-The required `frigga.code0` extension is installed. The following development tasks were reviewed and independently verified in the CareerTrack workspace.
+### About Code0 in VS Code
 
-1. **Authentication and Role Architecture**
-   - **Code0 task:** Review the existing JWT authentication flow, applicant/recruiter roles, password hashing, and authorization middleware.
-   - **Independent verification:** Ran role-specific registration/login API checks, cross-role route checks, disabled/unverified account checks, and the automated authentication suite.
-   - **Outcome:** Applicant and recruiter access is enforced by both frontend routes and backend role middleware.
+Code0 (CodeZero, by Frigga Labs) is a VS Code extension that works on the repository
+from a side panel. I signed in with a Frigga account and connected an OpenRouter
+account for the model (Auto, free tier). For code changes, Code0 first writes a plan
+listing the files it will touch and the only commands it may run, and nothing changes
+until I approve. Approved plans become tasks, which I ran on a new branch so `main`
+stayed untouched until I reviewed the diff.
 
-2. **Password Recovery Security**
-   - **Code0 task:** Inspect forgot-password and reset-password behavior for token expiry, one-time use, generic responses, and session invalidation.
-   - **Independent verification:** Ran automated expired-token, reused-token, wrong-password, unregistered-email, and old-session tests.
-   - **Outcome:** Reset tokens are hashed, expire after the configured TTL, become unusable after reset, and password changes invalidate prior JWT sessions.
+### Code0 Activities
 
-3. **Recruiter and Applicant Portal Workflows**
-   - **Code0 task:** Review job create/edit/delete, deadline handling, applicant apply, status updates, and assessment/interview timing.
-   - **Independent verification:** Added the dedicated `server/tests/portal.test.js` workflow suite and validated live MongoDB-backed browser flows.
-   - **Outcome:** Recruiters can manage owned jobs and applicants; applicants can apply, track status, and see scheduled timings.
+1. **Password-reset flow review.** Code0 reviewed `forgotPassword` and
+   `resetPassword` and confirmed hashed tokens, a 15-minute expiry, generic responses,
+   and bcrypt hashing through `save()`. I verified this by reading the code, searching
+   git history for secrets, and
+   [TODO: fill in the live-test result for email, link, login, and stored hash].
 
-4. **React Sidebar, Analytics, and Theme**
-   - **Code0 task:** Review recruiter sidebar routing, analytics calculations, dark/light theme persistence, and responsive behavior.
-   - **Independent verification:** Ran frontend tests, `oxlint`, production build, and browser navigation/theme checks.
-   - **Outcome:** Recruiter pages use dedicated routes, analytics reflect live portal data, and theme preference persists across refreshes.
+2. **Technical audit.** A 20-task audit plan completed 7 tasks before OpenRouter's
+   free daily limit stopped it, and its command guard blocked one undeclared command.
+   Its branch had written my real Gmail address and a secret into the public
+   `.env.example`. I did not merge or push it, deleted the branch, and confirmed
+   `main` and GitHub held only placeholders.
 
-5. **Documentation and Submission Preparation**
-   - **Code0 task:** Review README setup, environment variables, test commands, screenshots, and repository publication requirements.
-   - **Independent verification:** Confirmed the live health endpoint, test/build results, screenshot files, and public repository URL.
-   - **Outcome:** The README now contains setup instructions, real screenshots, test coverage, and repository/demo links.
+3. **Auth controller explanation.** A read-only explanation of `authController.js`.
+   Code0 flagged missing rate limiting, which I confirmed. It also created an extra
+   file despite the read-only instruction, which I deleted. I checked
+   [TODO: list what you verified].
+
+4. **Rate limiting (attempted).** Completed 3 of 5 tasks before the OpenRouter limit
+   stopped it. I reverted the partial change rather than ship untested code, and listed
+   it as a known limitation.
+
+Full details are in [CODE0_LOG.md](CODE0_LOG.md).
+
+### Other AI Tools
+
+GitHub Copilot and a general-purpose AI assistant were also used. The initial code
+and parts of the portal and authentication work were AI-assisted, so this repository
+is not entirely handwritten. I reviewed the code and can explain it.
+
+---
+
+## Future Enhancements
+
+- Add a shared Redis-backed rate-limiter store for multi-instance deployments.
+- Add email verification for newly registered accounts.
+- Add automated live SMTP and live MongoDB integration tests.
+- Add a deployment-ready configuration and deployment URL when one is available.
+- Add role-specific automated browser tests for applicant and recruiter workflows.
+
+---
+
+## Assessment Submission Checklist
+
+- [x] MERN stack architecture is present.
+- [x] Applicant and recruiter registration/login are implemented.
+- [x] JWT authentication and role-based backend authorization are implemented.
+- [x] Recruiter job creation/edit/delete and applicant status updates are implemented.
+- [x] Applicant browsing, applying, duplicate prevention, and status tracking are implemented.
+- [x] MongoDB models and relationships are implemented.
+- [x] Password reset tokens are hashed and expire after 15 minutes.
+- [x] Login and forgot-password rate limiting is implemented.
+- [x] Automated server and frontend test suites are available.
+- [ ] Live SMTP delivery requires manual Gmail App Password configuration.
+- [ ] Live MongoDB persistence requires a configured local or Atlas connection.
+- [ ] Deployment/demo URL is not available in repository evidence.
+- [ ] Additional genuine Code0 activities require session evidence or placeholders.

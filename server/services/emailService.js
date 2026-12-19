@@ -14,6 +14,10 @@ const createTransport = () => {
     host,
     port: Number(process.env.SMTP_PORT) || 587,
     secure: process.env.SMTP_SECURE === 'true',
+    tls: {
+      rejectUnauthorized:
+        process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== 'false',
+    },
     auth:
       process.env.SMTP_USER && process.env.SMTP_PASS
         ? {

@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { NavLink, Navigate, useParams } from 'react-router-dom';
 import ConfirmModal from '../components/common/ConfirmModal';
+import EmptyState from '../components/common/EmptyState';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 import ThemeToggle from '../components/common/ThemeToggle';
 import StatCard from '../components/dashboard/StatCard';
 import StatusBreakdown from '../components/dashboard/StatusBreakdown';
@@ -84,8 +86,10 @@ const RecruiterDashboard = () => {
   });
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const load = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const [mine, applicants] = await Promise.all([
         fetchRecruiterJobs(),
@@ -95,6 +99,8 @@ const RecruiterDashboard = () => {
       setApplications(applicants);
     } catch (err) {
       setError(extractApiError(err, 'Unable to load recruiter portal.'));
+    } finally {
+      if (showLoading) setLoading(false);
     }
   };
 
@@ -144,7 +150,7 @@ const RecruiterDashboard = () => {
         deadlineDate: '',
         deadlineTime: '',
       });
-      await load();
+      await load(false);
     } catch (err) {
       setError(extractApiError(err, 'Unable to post job.'));
     }
@@ -197,7 +203,7 @@ const RecruiterDashboard = () => {
         delete next[id];
         return next;
       });
-      await load();
+      await load(false);
     } catch (err) {
       setError(extractApiError(err, 'Unable to update status.'));
     } finally {
@@ -213,7 +219,7 @@ const RecruiterDashboard = () => {
       await deletePortalJob(deleteTarget._id);
       setFeedback(`Deleted "${deleteTarget.title}".`);
       setDeleteTarget(null);
-      await load();
+      await load(false);
     } catch (err) {
       setError(extractApiError(err, 'Unable to delete job posting.'));
     } finally {
@@ -278,6 +284,16 @@ const RecruiterDashboard = () => {
         ? 'bg-violet-600 text-white shadow-sm'
         : 'text-slate-600 hover:bg-violet-50 hover:text-violet-700'
     }`;
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f7f5ff] px-4 py-8">
+        <div className="mx-auto max-w-6xl">
+          <LoadingSpinner label="Loading recruiter portal..." />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f7f5ff] lg:flex">
@@ -546,6 +562,15 @@ const RecruiterDashboard = () => {
               )}
 
               <div className="mb-8 grid gap-3 md:grid-cols-3">
+          {jobs.length === 0 && (
+            <div className="md:col-span-3">
+              <EmptyState
+                title="No job openings posted"
+                description="Post your first job opening to start receiving applicants."
+                actionTo={null}
+              />
+            </div>
+          )}
           {jobs.map((job) => (
             <div key={job._id} className="rounded-2xl bg-white p-4">
               <Briefcase className="mb-2 h-5 w-5 text-violet-500" />
@@ -590,6 +615,13 @@ const RecruiterDashboard = () => {
             <Users className="h-5 w-5" /> Applicants
           </h2>
           <div className="space-y-3">
+            {applications.length === 0 && (
+              <EmptyState
+                title="No applicants yet"
+                description="Applications for your job openings will appear here."
+                actionTo={null}
+              />
+            )}
             {applications.map((item) => {
               const selectedStatus = statusDrafts[item._id] || item.status;
               const timingValue =

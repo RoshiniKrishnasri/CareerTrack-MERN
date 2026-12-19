@@ -7,6 +7,8 @@ import {
   LogOut,
   MapPin,
 } from 'lucide-react';
+import EmptyState from '../components/common/EmptyState';
+import LoadingSpinner from '../components/common/LoadingSpinner';
 import useAuth from '../contexts/useAuth';
 import ThemeToggle from '../components/common/ThemeToggle';
 import { extractApiError } from '../services/api';
@@ -24,8 +26,10 @@ const ApplicantDashboard = () => {
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
   const [applyingId, setApplyingId] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  const load = async () => {
+  const load = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const [openJobs, mine] = await Promise.all([
         fetchOpenJobs(),
@@ -35,6 +39,8 @@ const ApplicantDashboard = () => {
       setApplications(mine);
     } catch (err) {
       setError(extractApiError(err, 'Unable to load applicant portal.'));
+    } finally {
+      if (showLoading) setLoading(false);
     }
   };
 
@@ -50,7 +56,7 @@ const ApplicantDashboard = () => {
     try {
       await applyForJob(jobId, {});
       setFeedback('Application submitted successfully.');
-      await load();
+      await load(false);
     } catch (err) {
       setError(extractApiError(err, 'Unable to submit application.'));
     } finally {
@@ -59,6 +65,16 @@ const ApplicantDashboard = () => {
   };
 
   const appliedIds = new Set(applications.map((item) => String(item.jobId?._id || item.jobId)));
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f7f5ff] px-4 py-8">
+        <div className="mx-auto max-w-6xl">
+          <LoadingSpinner label="Loading applicant portal..." />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#f7f5ff] px-4 py-8">
@@ -82,6 +98,15 @@ const ApplicantDashboard = () => {
         <section className="mb-8">
           <h2 className="mb-4 text-xl font-bold text-slate-900">Open Job Opportunities</h2>
           <div className="grid gap-4 md:grid-cols-2">
+            {jobs.length === 0 && (
+              <div className="md:col-span-2">
+                <EmptyState
+                  title="No open jobs available"
+                  description="Check back later for new job opportunities."
+                  actionTo={null}
+                />
+              </div>
+            )}
             {jobs.map((job) => (
               <article key={job._id} className="rounded-2xl border border-violet-100 bg-white p-5">
                 <div className="flex items-start justify-between gap-3">
@@ -129,6 +154,13 @@ const ApplicantDashboard = () => {
         <section>
           <h2 className="mb-4 text-xl font-bold text-slate-900">My Applications</h2>
           <div className="space-y-3">
+            {applications.length === 0 && (
+              <EmptyState
+                title="No applications submitted"
+                description="Apply to an open job to start tracking your application."
+                actionTo={null}
+              />
+            )}
             {applications.map((item) => {
               const rawHistory =
                 item.statusHistory?.length > 0

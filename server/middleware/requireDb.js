@@ -7,7 +7,7 @@ const requireDbConnection = (_req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({
       success: false,
-      message: 'Database connection is unavailable. Verify MongoDB Atlas connectivity.',
+      message: 'Database connection is unavailable. Verify MongoDB connectivity.',
     });
   }
 
