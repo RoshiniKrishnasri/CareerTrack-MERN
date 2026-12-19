@@ -272,7 +272,7 @@ npm run build
 
 1. **SMTP Credentials Required for Delivery:** Password reset emails require valid `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM` values. The API intentionally returns the same generic response whether or not the email is registered.
 2. **MongoDB Configuration Required:** The backend validates `MONGO_URI` on startup and intentionally aborts with an actionable error if `server/.env` contains placeholder tokens or cannot reach the configured MongoDB instance.
-3. **Automated Test Harness Persistence:** The automated backend suite (`server/tests/applications.test.js`) exercises the real Express app, CORS/JSON middleware, ObjectId checks, and Mongoose `Application` schema validation against an in-memory test map so it can run deterministically offline without modifying production database data. End-to-end live MongoDB persistence requires running `npm run dev:server` with a configured `server/.env`.
+3. **Automated Test Harness Persistence:** The automated backend suite (`server/tests/applications.test.js`) exercises the real Express app, CORS/JSON middleware, ObjectId checks, and Mongoose `Application` schema validation against an in-memory test map so it can run deterministically offline without modifying production database data. Live MongoDB registration/login persistence was independently verified against the deployed Railway database, while automated live-database integration tests remain unavailable.
 4. **Browser E2E Not Automated:** Frontend form validation, Axios error extraction, and chronological interview date utilities are covered by automated unit tests and `oxlint`/`vite build`; live browser click-through verification should be performed locally with Chrome and a connected MongoDB database.
 5. **In-Memory Rate Limiting:** Login and forgot-password requests are limited per IP in the current server process. A shared external store would be required for consistent limits across multiple server instances.
 6. **Live SMTP Test Coverage:** Email delivery was tested manually with a Gmail App Password and has no automated test for live SMTP.
@@ -306,7 +306,8 @@ stayed untouched until I reviewed the diff.
    `resetPassword` and confirmed hashed tokens, a 15-minute expiry, generic responses,
    and bcrypt hashing through `save()`. I verified this by reading the code, searching
    git history for secrets, and
-   [TODO: fill in the live-test result for email, link, login, and stored hash].
+   **[PENDING]** live email, reset-link login, and stored-hash results have not been
+   independently recorded here.
 
 2. **Technical audit.** A 20-task audit plan completed 7 tasks before OpenRouter's
    free daily limit stopped it, and its command guard blocked one undeclared command.
@@ -317,11 +318,11 @@ stayed untouched until I reviewed the diff.
 3. **Auth controller explanation.** A read-only explanation of `authController.js`.
    Code0 flagged missing rate limiting, which I confirmed. It also created an extra
    file despite the read-only instruction, which I deleted. I checked
-   [TODO: list what you verified].
+   **[PENDING]** the exact verification list from the original session.
 
 4. **Rate limiting (attempted).** Completed 3 of 5 tasks before the OpenRouter limit
-   stopped it. I reverted the partial change rather than ship untested code, and listed
-   it as a known limitation.
+   stopped it. I reverted the partial change rather than ship untested code. The
+   functionality was later completed and verified in the current repository.
 
 Full details are in [CODE0_LOG.md](CODE0_LOG.md).
 
@@ -355,6 +356,7 @@ is not entirely handwritten. I reviewed the code and can explain it.
 - [x] Login and forgot-password rate limiting is implemented.
 - [x] Automated server and frontend test suites are available.
 - [ ] Live SMTP delivery requires manual Gmail App Password configuration.
-- [ ] Live MongoDB persistence requires a configured local or Atlas connection.
+- [x] Live MongoDB connection and deployed health check are verified.
+- [x] Live MongoDB registration/login persistence was verified.
 - [x] Deployment/demo URL is available.
-- [ ] Additional genuine Code0 activities require session evidence or placeholders.
+- [x] Four genuine Code0 activities are documented with pending manual details clearly marked.
