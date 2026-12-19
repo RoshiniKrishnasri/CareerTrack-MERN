@@ -37,7 +37,11 @@ const request = (baseUrl, method, reqPath, { body, rawBody, headers = {} } = {})
         res.on('end', () => {
           resolve({
             status: res.statusCode,
-            body: data ? JSON.parse(data) : null,
+            headers: res.headers,
+            body:
+              data && res.headers['content-type']?.includes('application/json')
+                ? JSON.parse(data)
+                : data || null,
           });
         });
       }
@@ -226,10 +230,10 @@ describe('CareerTrack Backend API & Database Guards', () => {
     }
   });
 
-  it('returns service metadata on GET / and database readiness on GET /api/health', async () => {
+  it('redirects GET / to the portal and returns database readiness on GET /api/health', async () => {
     const rootRes = await request(baseUrl, 'GET', '/');
-    assert.equal(rootRes.status, 200);
-    assert.equal(rootRes.body.name, 'CareerTrack API');
+    assert.equal(rootRes.status, 302);
+    assert.equal(rootRes.headers.location, '/portal');
 
     const healthUp = await request(baseUrl, 'GET', '/api/health');
     assert.equal(healthUp.status, 200);

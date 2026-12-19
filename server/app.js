@@ -45,12 +45,7 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/', (_req, res) => {
-  res.status(200).json({
-    success: true,
-    name: 'CareerTrack API',
-    version: '1.0.0',
-    health: '/api/health',
-  });
+  res.redirect(302, '/portal');
 });
 
 app.use('/api/health', healthRoutes);
