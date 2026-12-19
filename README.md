@@ -239,29 +239,35 @@ npm run build
 
 ## AI Development Experience (Code0 VS Code Extension)
 
-The required `frigga.code0` extension is installed. The following development tasks were reviewed and independently verified in the CareerTrack workspace.
+The required `frigga.code0` extension is installed. Code0 activity is documented
+honestly in [CODE0_LOG.md](CODE0_LOG.md); that file is a draft until the actual
+Code0 sessions are completed.
+
+GitHub Copilot was also used to help implement and verify the application.
+The initial project code and the later portal/authentication work were AI-assisted,
+so the repository should not be described as entirely handwritten.
 
 1. **Authentication and Role Architecture**
-   - **Code0 task:** Review the existing JWT authentication flow, applicant/recruiter roles, password hashing, and authorization middleware.
+   - **Task:** Review the existing JWT authentication flow, applicant/recruiter roles, password hashing, and authorization middleware.
    - **Independent verification:** Ran role-specific registration/login API checks, cross-role route checks, disabled/unverified account checks, and the automated authentication suite.
    - **Outcome:** Applicant and recruiter access is enforced by both frontend routes and backend role middleware.
 
 2. **Password Recovery Security**
-   - **Code0 task:** Inspect forgot-password and reset-password behavior for token expiry, one-time use, generic responses, and session invalidation.
+   - **Task:** Inspect forgot-password and reset-password behavior for token expiry, one-time use, generic responses, and session invalidation.
    - **Independent verification:** Ran automated expired-token, reused-token, wrong-password, unregistered-email, and old-session tests.
    - **Outcome:** Reset tokens are hashed, expire after the configured TTL, become unusable after reset, and password changes invalidate prior JWT sessions.
 
 3. **Recruiter and Applicant Portal Workflows**
-   - **Code0 task:** Review job create/edit/delete, deadline handling, applicant apply, status updates, and assessment/interview timing.
+   - **Task:** Review job create/edit/delete, deadline handling, applicant apply, status updates, and assessment/interview timing.
    - **Independent verification:** Added the dedicated `server/tests/portal.test.js` workflow suite and validated live MongoDB-backed browser flows.
    - **Outcome:** Recruiters can manage owned jobs and applicants; applicants can apply, track status, and see scheduled timings.
 
 4. **React Sidebar, Analytics, and Theme**
-   - **Code0 task:** Review recruiter sidebar routing, analytics calculations, dark/light theme persistence, and responsive behavior.
+   - **Task:** Review recruiter sidebar routing, analytics calculations, dark/light theme persistence, and responsive behavior.
    - **Independent verification:** Ran frontend tests, `oxlint`, production build, and browser navigation/theme checks.
    - **Outcome:** Recruiter pages use dedicated routes, analytics reflect live portal data, and theme preference persists across refreshes.
 
 5. **Documentation and Submission Preparation**
-   - **Code0 task:** Review README setup, environment variables, test commands, screenshots, and repository publication requirements.
+   - **Task:** Review README setup, environment variables, test commands, screenshots, and repository publication requirements.
    - **Independent verification:** Confirmed the live health endpoint, test/build results, screenshot files, and public repository URL.
    - **Outcome:** The README now contains setup instructions, real screenshots, test coverage, and repository/demo links.
