@@ -379,4 +379,56 @@ describe('CareerTrack Portal Authentication', () => {
     assert.equal(recruiterOnApplicantRoute.status, 403);
     assert.equal(applicantOnRecruiterRoute.status, 403);
   });
+
+  it('rate limits login after 10 requests', async () => {
+    const email = `ratelimit-login-${sequence}@example.com`;
+    await makeUser({
+      name: 'Rate Limit User',
+      email,
+      password: 'Applicant1',
+      role: 'applicant',
+    });
+
+    for (let i = 0; i < 10; i++) {
+      const res = await request(baseUrl, 'POST', '/api/auth/login', {
+        body: { email, password: 'Applicant1', role: 'applicant' },
+        headers: { 'x-test-key': `login-${sequence}` },
+      });
+      assert.notEqual(res.status, 429, `Request ${i + 1} should not be rate limited`);
+    }
+
+    const limited = await request(baseUrl, 'POST', '/api/auth/login', {
+      body: { email, password: 'Applicant1', role: 'applicant' },
+      headers: { 'x-test-key': `login-${sequence}` },
+    });
+    assert.equal(limited.status, 429);
+    assert.equal(limited.body.success, false);
+    assert.equal(limited.body.message, 'Too many requests. Please try again later.');
+  });
+
+  it('rate limits forgot-password after 5 requests', async () => {
+    const email = `ratelimit-forgot-${sequence}@example.com`;
+    await makeUser({
+      name: 'Rate Limit Forgot',
+      email,
+      password: 'Applicant1',
+      role: 'applicant',
+    });
+
+    for (let i = 0; i < 5; i++) {
+      const res = await request(baseUrl, 'POST', '/api/auth/forgot-password', {
+        body: { email },
+        headers: { 'x-test-key': `forgot-${sequence}` },
+      });
+      assert.notEqual(res.status, 429, `Request ${i + 1} should not be rate limited`);
+    }
+
+    const limited = await request(baseUrl, 'POST', '/api/auth/forgot-password', {
+      body: { email },
+      headers: { 'x-test-key': `forgot-${sequence}` },
+    });
+    assert.equal(limited.status, 429);
+    assert.equal(limited.body.success, false);
+    assert.equal(limited.body.message, 'Too many requests. Please try again later.');
+  });
 });

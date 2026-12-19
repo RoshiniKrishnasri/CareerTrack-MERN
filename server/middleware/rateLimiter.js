@@ -1,22 +1,25 @@
-import rateLimit from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 
 const WINDOW_MS = 15 * 60 * 1000;
+
+const keyForRequest = (req) => {
+  const ip = ipKeyGenerator(req.ip);
+  if (process.env.NODE_ENV === 'production') return ip;
+  return `${ip}:${req.headers['x-test-key'] || ''}`;
+};
 
 export const createLoginLimiter = () => {
   const limiter = rateLimit({
     windowMs: WINDOW_MS,
     max: 10,
-    keyGenerator: (req) => req.ip,
-    handler: (req, res, next) => {
+    keyGenerator: keyForRequest,
+    handler: (_req, res) => {
       res.status(429).json({
         success: false,
         message: 'Too many requests. Please try again later.',
       });
     },
   });
-  if (process.env.NODE_ENV === 'test') {
-    limiter.max = 10000;
-  }
   return limiter;
 };
 
@@ -24,16 +27,13 @@ export const createForgotLimiter = () => {
   const limiter = rateLimit({
     windowMs: WINDOW_MS,
     max: 5,
-    keyGenerator: (req) => req.ip,
-    handler: (req, res, next) => {
+    keyGenerator: keyForRequest,
+    handler: (_req, res) => {
       res.status(429).json({
         success: false,
         message: 'Too many requests. Please try again later.',
       });
     },
   });
-  if (process.env.NODE_ENV === 'test') {
-    limiter.max = 10000;
-  }
   return limiter;
 };

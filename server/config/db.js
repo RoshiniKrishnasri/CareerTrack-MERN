@@ -24,11 +24,11 @@ const registerConnectionListeners = () => {
   });
 
   mongoose.connection.on('disconnected', () => {
-    console.warn('[CareerTrack DB] Disconnected from MongoDB Atlas.');
+    console.warn('[CareerTrack DB] Disconnected from MongoDB.');
   });
 
   mongoose.connection.on('reconnected', () => {
-    console.log('[CareerTrack DB] Reconnected to MongoDB Atlas.');
+    console.log('[CareerTrack DB] Reconnected to MongoDB.');
   });
 };
 
@@ -42,16 +42,16 @@ const formatConnectionTroubleshootingHint = (error) => {
     return 'Verify the MongoDB Atlas database username and password in server/.env.';
   }
   if (/ENOTFOUND|querySrv/i.test(msg)) {
-    return 'Verify your MongoDB Atlas cluster hostname and internet/DNS connectivity.';
+    return 'Verify your MongoDB hostname and internet/DNS connectivity.';
   }
   if (error?.name === 'MongoServerSelectionError' || /timed out/i.test(msg)) {
-    return 'Check MongoDB Atlas Network Access (IP Access List) and ensure your cluster is reachable.';
+    return 'Check MongoDB network access and ensure your database is reachable.';
   }
-  return 'Check your MONGO_URI configuration in server/.env and MongoDB Atlas cluster status.';
+  return 'Check your MONGO_URI configuration in server/.env and MongoDB status.';
 };
 
 /**
- * Validates MONGO_URI (or legacy MONGODB_URI), connects Mongoose to MongoDB Atlas,
+ * Validates MONGO_URI (or legacy MONGODB_URI), connects Mongoose to MongoDB,
  * verifies database responsiveness via ping, and registers runtime listeners.
  */
 const connectDB = async () => {
@@ -59,7 +59,7 @@ const connectDB = async () => {
 
   if (!uri) {
     throw new Error(
-      'Missing MONGO_URI environment variable. Copy server/.env.example to server/.env and configure your MongoDB Atlas connection string.'
+      'Missing MONGO_URI environment variable. Copy server/.env.example to server/.env and configure your MongoDB connection string.'
     );
   }
 
@@ -71,7 +71,7 @@ const connectDB = async () => {
 
   if (PLACEHOLDER_TOKENS.some((token) => uri.includes(token))) {
     throw new Error(
-      'MONGO_URI in server/.env still contains placeholder values. Replace them with your MongoDB Atlas credentials.'
+      'MONGO_URI in server/.env still contains placeholder values. Replace it with your MongoDB connection string.'
     );
   }
 
@@ -100,7 +100,7 @@ const connectDB = async () => {
     return connection;
   } catch (error) {
     const hint = formatConnectionTroubleshootingHint(error);
-    throw new Error(`MongoDB Atlas connection failed: ${error.message}. ${hint}`);
+    throw new Error(`MongoDB connection failed: ${error.message}. ${hint}`);
   }
 };
 
