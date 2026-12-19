@@ -285,7 +285,7 @@ npm run build
 - **Applicant Dashboard:** [applicant-dashboard.png](docs/screenshots/applicant-dashboard.png)
 - **Recruiter Dashboard (Dark Mode):** [recruiter-dashboard-dark.png](docs/screenshots/recruiter-dashboard-dark.png)
 - **Public Repository:** https://github.com/RoshiniKrishnasri/CareerTrack-MERN
-- **Deployment/Demo:** No deployment URL is available in the repository evidence.
+- **Deployment/Demo:** https://careertrack-production-e86e5a66.up.railway.app
 
 ---
 
@@ -356,5 +356,5 @@ is not entirely handwritten. I reviewed the code and can explain it.
 - [x] Automated server and frontend test suites are available.
 - [ ] Live SMTP delivery requires manual Gmail App Password configuration.
 - [ ] Live MongoDB persistence requires a configured local or Atlas connection.
-- [ ] Deployment/demo URL is not available in repository evidence.
+- [x] Deployment/demo URL is available.
 - [ ] Additional genuine Code0 activities require session evidence or placeholders.
